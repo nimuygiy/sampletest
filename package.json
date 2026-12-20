@@ -1,0 +1,18 @@
+{
+  "name": "illyeok-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2027 daily banner calendar with design and art articles",
+  "type": "module",
+  "scripts": {
+    "seed": "node scripts/seed.js",
+    "start": "node scripts/seed.js && node server.js",
+    "dev": "node scripts/seed.js && node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daily Banner 2027 · Studio V1C3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Comic+Neue:wght@700&family=Courier+Prime:wght@700&family=Fredoka:wght@700&family=Lobster&family=Luckiest+Guy&family=Monoton&family=Orbitron:wght@700&family=Oswald:wght@700&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&family=Righteous&family=Rubik+Mono+One&family=Special+Elite&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="tile" aria-hidden="true"></div>
+
+    <header class="mast">
+      <div class="mast-top">
+        <a class="studio" href="https://v1c3v1c3v1c3.gmbh/" target="_blank" rel="noreferrer">
+          <span class="studio-mark">V1C3</span>
+          <span>STUDIO V1C3</span>
+        </a>
+        <p class="clock" id="clock">---- -- -- --:--:--</p>
+        <div class="top-actions">
+          <button class="pill" id="previewBtn" type="button">Preview</button>
+        </div>
+      </div>
+    </header>
+
+    <form class="finder" id="searchForm">
+      <div class="finder-bar">
+        <strong>Match the characters in the picture</strong>
+        <button class="finder-help" id="searchHelp" type="button">Why?</button>
+      </div>
+      <div class="finder-body">
+        <div class="finder-search">
+          <label class="finder-row">
+            <span>Search:</span>
+            <input id="searchInput" name="q" type="search" autocomplete="off" />
+          </label>
+          <button class="finder-go" type="submit">Continue</button>
+        </div>
+        <p class="finder-note" id="searchNote" hidden>Search looks through opened banners and articles.</p>
+        <div class="captcha-row">
+          <canvas id="captchaCanvas" width="640" height="44" aria-label="Security characters"></canvas>
+          <div class="captcha-tools">
+            <button class="captcha-tool" id="captchaAudio" type="button" aria-label="Listen to characters">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 16.5 12zm-1.8-7.2v2.1a6 6 0 0 1 0 10.2v2.1a8 8 0 0 0 0-14.4z"/></svg>
+            </button>
+            <button class="captcha-tool" id="captchaRefresh" type="button" aria-label="New characters">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="finder-results" id="searchResults" hidden></div>
+      </div>
+    </form>
+
+    <nav class="months" id="months" aria-label="Month"></nav>
+
+    <main class="stage">
+      <div class="lead">
+        <a class="studio-banner" href="https://v1c3v1c3v1c3.gmbh/" target="_blank" rel="noreferrer">
+          <img src="/studio-v1c3.jpg" alt="Studio V1C3" />
+        </a>
+      </div>
+      <section class="depot" id="depot" aria-live="polite"></section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
