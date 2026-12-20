@@ -52,6 +52,155 @@ async function getJSON(url) {
   return data;
 }
 
+function seoulToday() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+function isOpen(date) {
+  return state.preview || date <= seoulToday();
+}
+
+let staticCatalog = null;
+
+async function loadStaticCatalog() {
+  if (staticCatalog) return staticCatalog;
+  const res = await fetch("data/days.json");
+  staticCatalog = await res.json();
+  return staticCatalog;
+}
+
+function staticBanner(entry) {
+  return {
+    slogan: entry.banner_slogan,
+    cta: entry.banner_cta,
+    kicker: entry.banner_kicker,
+    sub: entry.banner_sub,
+    side: entry.banner_side,
+    bg: entry.banner_bg,
+    fg: entry.banner_fg,
+    accent: entry.banner_accent,
+    ink: entry.banner_ink,
+    pattern: entry.banner_pattern
+  };
+}
+
+function staticPublicDay(entry) {
+  const weekday = new Date(`${entry.date}T00:00:00+09:00`).getDay();
+  if (!isOpen(entry.date)) {
+    return {
+      date: entry.date,
+      month: entry.month,
+      day: entry.day,
+      weekday,
+      open: false
+    };
+  }
+  return {
+    date: entry.date,
+    month: entry.month,
+    day: entry.day,
+    weekday,
+    open: true,
+    theme: entry.theme,
+    banner: staticBanner(entry)
+  };
+}
+
+async function getMeta() {
+  try {
+    return await getJSON(`/api/meta${qs()}`);
+  } catch {
+    const today = seoulToday();
+    return {
+      year: 2027,
+      today,
+      preview: state.preview,
+      opened: state.preview ? 365 : 0,
+      total: 365,
+      first: "2027-01-01",
+      last: "2027-12-31"
+    };
+  }
+}
+
+async function getMonth(month) {
+  try {
+    return await getJSON(`/api/month/${month}${qs()}`);
+  } catch {
+    const catalog = await loadStaticCatalog();
+    const days = catalog.filter((entry) => entry.month === month).map(staticPublicDay);
+    return {
+      month,
+      theme: days[0]?.theme ?? "",
+      today: seoulToday(),
+      preview: state.preview,
+      days
+    };
+  }
+}
+
+async function getDay(date) {
+  try {
+    return await getJSON(`/api/day/${date}${qs()}`);
+  } catch {
+    const catalog = await loadStaticCatalog();
+    const entry = catalog.find((item) => item.date === date);
+    if (!entry || !isOpen(date)) {
+      const error = new Error("locked");
+      error.status = 403;
+      throw error;
+    }
+    return {
+      date: entry.date,
+      month: entry.month,
+      day: entry.day,
+      weekday: new Date(`${entry.date}T00:00:00+09:00`).getDay(),
+      open: true,
+      theme: entry.theme,
+      banner: staticBanner(entry),
+      article: {
+        title: entry.title,
+        dek: entry.dek,
+        body: entry.body,
+        category: entry.category,
+        source: entry.source,
+        url: entry.url
+      }
+    };
+  }
+}
+
+async function getSearch(q) {
+  try {
+    return await getJSON(`/api/search${qs({ q })}`);
+  } catch {
+    const catalog = await loadStaticCatalog();
+    const needle = q.toLowerCase();
+    const results = catalog
+      .filter((entry) => isOpen(entry.date))
+      .filter((entry) =>
+        [entry.title, entry.dek, entry.body, entry.banner_slogan]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle)
+      )
+      .slice(0, 24)
+      .map((entry) => ({
+        date: entry.date,
+        month: entry.month,
+        day: entry.day,
+        title: entry.title,
+        slogan: entry.banner_slogan
+      }));
+    return { q, results };
+  }
+}
+
 function currentMonthFromToday(today) {
   if (today >= "2027-01-01" && today <= "2027-12-31") {
     return Number(today.slice(5, 7));
@@ -192,8 +341,8 @@ function articleHTML(data) {
 async function loadMonth(month) {
   state.month = month;
   const [meta, monthData] = await Promise.all([
-    getJSON(`/api/meta${qs()}`),
-    getJSON(`/api/month/${month}${qs()}`)
+    getMeta(),
+    getMonth(month)
   ]);
   state.meta = meta;
   renderMonths();
@@ -209,7 +358,7 @@ async function openArticle(date) {
   }
 
   closeArticle();
-  const data = await getJSON(`/api/day/${date}${qs()}`);
+  const data = await getDay(date);
   const slot = els.depot.querySelector(`[data-date="${date}"]`);
   if (!slot) return;
 
@@ -304,7 +453,7 @@ async function runSearch(event) {
     els.searchResults.innerHTML = "";
     return;
   }
-  const data = await getJSON(`/api/search${qs({ q })}`);
+  const data = await getSearch(q);
   if (!data.results.length) {
     els.searchResults.hidden = false;
     els.searchResults.innerHTML = `<p class="finder-empty">No matches.</p>`;
